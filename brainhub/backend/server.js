@@ -2,15 +2,18 @@ import express from 'express';
 import pool from './db.js';
 import cors from 'cors';
 import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
+
+dotenv.config();
 
 const saltRounds = 10;
 const app = express();
 
 app.use(cors({
   origin: 'http://localhost:3000',
-  methods: ['GET', 'POST', 'PUT', 'DELETE'],
-  allowedHeaders: ['Content-Type'],
+  credentials: true,
 }));
+
 
 app.use(express.json());
 
@@ -19,12 +22,12 @@ app.get('/', (req, res) => {
   res.send('🚀 Backend funcionando');
 });
 
-// Ruta para login con comparación segura
 app.post('/login', async (req, res) => {
   try {
     const { email, contrasena } = req.body;
 
     const [rows] = await pool.query('SELECT * FROM usuarios WHERE email = ?', [email]);
+    console.log('🔍 Resultado de la consulta:', rows);
 
     if (rows.length === 0) {
       return res.status(401).json({ error: 'Usuario no encontrado' });
@@ -37,7 +40,6 @@ app.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Contraseña incorrecta' });
     }
 
-    // Eliminar la contraseña antes de enviar
     delete usuario.contrasena;
     res.json(usuario);
   } catch (error) {
@@ -254,6 +256,8 @@ app.get('/usuarios', async (req, res) => {
   res.json(rows);
 });
 
-app.listen(4000, () => {
-  console.log('✅ Servidor corriendo en http://localhost:4000');
+const port = process.env.PORT || 4000;
+
+app.listen(port, () => {
+  console.log(`✅ Servidor corriendo en http://localhost:${port}`);
 });

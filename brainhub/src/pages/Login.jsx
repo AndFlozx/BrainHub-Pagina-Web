@@ -39,6 +39,7 @@ const Login = () => {
           email: formData.email,
           contrasena: formData.password,
         }),
+        credentials: 'include'
       });
 
       if (!res.ok) {

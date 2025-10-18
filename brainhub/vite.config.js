@@ -209,7 +209,11 @@ export default defineConfig({
 		addTransformIndexHtml
 	],
 	server: {
-		cors: true,
+		port: 3000,
+		cors: {
+			origin: 'http://localhost:4000',
+			credentials: true,
+		},
 		headers: {
 			'Cross-Origin-Embedder-Policy': 'credentialless',
 		},
